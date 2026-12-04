@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中3英語 演習アプリ</title>
+  <style>
+    :root {
+      --primary-color: #4A90E2;
+      --primary-bg: #E8F1FC;
+      --secondary-color: #5C6AC4;
+      --accent-color: #E65100;
+      --accent-bg: #FFF3E0;
+      --success-color: #2E7D32;
+      --success-bg: #E8F5E9;
+      --danger-color: #C62828;
+      --danger-bg: #FFEBEE;
+      --bg-color: #F4F6F8;
+      --card-bg: #FFFFFF;
+      --text-color: #212B36;
+      --muted: #637381;
+      --border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      align-self: flex-start;
+    }
+
+    h1 { font-size: 1.3rem; text-align: center; margin-bottom: 6px; color: var(--secondary-color); }
+    .sub-header { text-align: center; color: var(--muted); margin-bottom: 16px; font-size: 0.85rem; }
+
+    /* ---------- メニュー ---------- */
+    .panel {
+      border: 1px solid #E4E7EB;
+      border-radius: var(--border-radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 4px; color: var(--text-color); }
+    .panel h2 small { font-weight: normal; color: var(--muted); font-size: 0.75rem; margin-left: 4px; }
+    .panel.vocab-panel { border-color: #B2DFDB; background: #F4FBFA; }
+    .panel.drill-panel { border-color: #FFCC80; background: #FFFBF5; }
+    .panel.review-panel { border-color: #EF9A9A; background: #FFFAFA; }
+
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .link-btn {
+      background: none; border: none; color: var(--primary-color);
+      font-size: 0.8rem; font-weight: bold; cursor: pointer; padding: 2px 4px;
+    }
+
+    .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px; min-height: 56px; padding: 6px 4px;
+      background: #FFFFFF; border: 2px solid #DFE3E8; border-radius: 10px;
+      color: var(--text-color); cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--primary-color); }
+    .chip[aria-pressed="true"] { background: var(--primary-bg); border-color: var(--primary-color); color: #1F5FAE; }
+    .chip[aria-pressed="true"] .chip-name::before { content: "✓ "; }
+    .chip-name { font-weight: bold; font-size: 1rem; }
+    .chip-cap { font-size: 0.65rem; color: var(--muted); line-height: 1.2; text-align: center; }
+    .chip-count { font-size: 0.65rem; color: #919EAB; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+    .chip-row .chip { flex-direction: row; min-height: 40px; padding: 6px 14px; }
+
+    .setting-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .setting-row .label { font-size: 0.85rem; font-weight: bold; }
+    .seg { display: inline-flex; border: 2px solid #DFE3E8; border-radius: 10px; overflow: hidden; }
+    .seg button {
+      border: none; background: #FFFFFF; padding: 7px 12px; font-size: 0.85rem; cursor: pointer;
+      color: var(--text-color); border-right: 1px solid #DFE3E8;
+    }
+    .seg button:last-child { border-right: none; }
+    .seg button[aria-pressed="true"] { background: var(--primary-color); color: #FFFFFF; font-weight: bold; }
+
+    .hint { font-size: 0.8rem; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
+    .hint strong { color: var(--text-color); }
+
+    .btn-row { display: flex; gap: 8px; }
+    .start-btn {
+      flex: 1; padding: 12px 8px; border-radius: var(--border-radius);
+      border: 2px solid var(--primary-color); background: var(--primary-color); color: #FFFFFF;
+      font-size: 0.95rem; font-weight: bold; cursor: pointer; transition: all 0.15s ease;
+    }
+    .start-btn.secondary { background: #FFFFFF; color: var(--primary-color); }
+    .start-btn.teal { background: #00897B; border-color: #00897B; }
+    .start-btn.teal.secondary { background: #FFFFFF; color: #00897B; }
+    .start-btn.red { background: var(--danger-color); border-color: var(--danger-color); }
+    .start-btn.red.secondary { background: #FFFFFF; color: var(--danger-color); }
+    .start-btn:disabled { background: #C4CDD5; border-color: #C4CDD5; color: #FFFFFF; cursor: not-allowed; }
+
+    .menu-btn {
+      width: 100%; padding: 12px 14px; margin-bottom: 8px;
+      background-color: #FFFFFF; border: 2px solid var(--accent-color); border-radius: var(--border-radius);
+      color: var(--accent-color); font-size: 0.95rem; font-weight: bold; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left;
+    }
+    .menu-btn:last-child { margin-bottom: 0; }
+    .menu-btn:hover, .menu-btn:active { background-color: var(--accent-color); color: #FFFFFF; }
+    .menu-btn .desc { font-size: 0.72rem; font-weight: normal; opacity: 0.8; text-align: right; }
+
+    .badge { background-color: var(--danger-color); color: white; border-radius: 12px; padding: 1px 8px; font-size: 0.8rem; margin-left: 4px; }
+
+    .load-error {
+      background: var(--danger-bg); color: var(--danger-color); border: 1px solid var(--danger-color);
+      border-radius: var(--border-radius); padding: 14px; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; text-align: left;
+    }
+    .file-pick { display: block; margin-top: 10px; font-size: 0.9rem; }
+
+    /* ---------- 問題画面 ---------- */
+    .screen { display: none; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    .progress-bar { height: 8px; background-color: #E4E7EB; border-radius: 4px; margin-bottom: 16px; overflow: hidden; }
+    .progress-fill { height: 100%; background-color: var(--primary-color); width: 0%; transition: width 0.3s ease; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.9rem; color: var(--muted); }
+    .q-tag { font-size: 0.72rem; background: var(--primary-bg); color: #1F5FAE; border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+
+    .question-box {
+      font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; line-height: 1.5; white-space: pre-wrap;
+      background: #F8F9FA; padding: 16px; border-radius: 8px; border-left: 4px solid var(--primary-color);
+    }
+    .options-grid { display: grid; gap: 10px; margin-bottom: 16px; }
+    .option-btn {
+      padding: 12px 14px; background-color: #F9FAFB; border: 1px solid #DFE3E8; border-radius: var(--border-radius);
+      text-align: left; font-size: 0.95rem; cursor: pointer; transition: background-color 0.2s ease; color: var(--text-color);
+    }
+    .option-btn:hover { background-color: #F4F6F8; }
+    .option-btn.correct { background-color: var(--success-bg); border-color: var(--success-color); color: var(--success-color); font-weight: bold; }
+    .option-btn.wrong { background-color: var(--danger-bg); border-color: var(--danger-color); color: var(--danger-color); font-weight: bold; }
+
+    .input-container { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .text-input { width: 100%; padding: 14px; font-size: 1.05rem; border: 2px solid #DFE3E8; border-radius: var(--border-radius); outline: none; }
+    .text-input:focus { border-color: var(--primary-color); }
+    .submit-answer-btn { padding: 12px; background-color: var(--secondary-color); color: white; border: none; border-radius: var(--border-radius); font-size: 1rem; font-weight: bold; cursor: pointer; }
+    .submit-answer-btn:disabled { background-color: #C4CDD5; }
+
+    .explanation-box { margin-top: 12px; padding: 14px; border-radius: var(--border-radius); font-size: 0.9rem; line-height: 1.5; display: none; }
+    .explanation-box.correct-style { background-color: var(--success-bg); border: 1px solid var(--success-color); color: #1B5E20; }
+    .explanation-box.wrong-style { background-color: var(--danger-bg); border: 1px solid var(--danger-color); color: #B71C1C; }
+    .explanation-title { font-weight: bold; font-size: 1rem; margin-bottom: 6px; }
+
+    .action-btn { width: 100%; padding: 14px; background-color: var(--primary-color); color: white; border: none; border-radius: var(--border-radius); font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 12px; }
+    .action-btn.outline { background: #FFFFFF; color: var(--primary-color); border: 2px solid var(--primary-color); }
+    .action-btn:disabled { background-color: #C4CDD5; cursor: not-allowed; }
+
+    /* ---------- 整序（カード）問題 ---------- */
+    .sort-container { margin-bottom: 16px; }
+    .sort-box { min-height: 56px; padding: 10px 12px; border: 2px dashed var(--primary-color); border-radius: var(--border-radius); background: #F8F9FA; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1.05rem; }
+    .sort-box.correct { border-style: solid; border-color: var(--success-color); background: var(--success-bg); }
+    .sort-box.wrong { border-style: solid; border-color: var(--danger-color); background: var(--danger-bg); }
+    .sort-placeholder { color: var(--muted); font-size: 0.85rem; }
+    .sort-chip { padding: 6px 12px; border-radius: 8px; background: var(--primary-color); color: #FFFFFF; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; }
+    .sort-chip:disabled { cursor: default; }
+    .sort-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .sort-btn { padding: 9px 14px; border: 2px solid #DFE3E8; background: #FFFFFF; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: bold; color: var(--text-color); }
+    .sort-btn.used { opacity: 0.25; pointer-events: none; border-style: dashed; }
+    .sort-btn:disabled { cursor: default; }
+    .sort-ctrls { display: flex; gap: 8px; margin-bottom: 10px; }
+    .sort-ctrls button { flex: 1; padding: 9px; border: 2px solid #DFE3E8; background: #FFFFFF; border-radius: 10px; cursor: pointer; font-size: 0.9rem; color: var(--text-color); }
+    .sort-ctrls button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .back-btn { background: none; border: none; color: var(--primary-color); font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    #category-title { font-weight: bold; font-size: 0.8rem; text-align: right; }
+
+    .breakdown { margin: 0 0 8px; border-top: 1px solid #E4E7EB; }
+    .breakdown div { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #E4E7EB; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ===== メニュー画面（ボタンは CSV と APP_CONFIG から自動生成） ===== -->
+  <div id="menu-screen" class="screen active">
+    <h1 id="app-title"></h1>
+    <p id="app-subtitle" class="sub-header"></p>
+    <div id="load-status" class="sub-header">問題データを読み込み中...</div>
+
+    <div id="menu-body" style="display: none;">
+      <!-- 単元と出題数 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>単元を選ぶ <small>（タップで複数選択OK）</small></h2>
+          <span>
+            <button type="button" class="link-btn" id="units-all">すべて選択</button>
+            <button type="button" class="link-btn" id="units-none">解除</button>
+          </span>
+        </div>
+        <div id="unit-chips" class="chip-grid"></div>
+        <div class="setting-row">
+          <span class="label">出題数</span>
+          <div id="count-seg" class="seg"></div>
+        </div>
+        <p class="hint">「出題数」はランダム出題と特訓に使われます。「順番」で始めたときは全問が出ます。</p>
+      </section>
+
+      <!-- 単元演習 -->
+      <section class="panel">
+        <h2>単元演習</h2>
+        <div id="kind-chips" class="chip-row"></div>
+        <p id="practice-summary" class="hint"></p>
+        <div class="btn-row">
+          <button type="button" class="start-btn" id="practice-random">🎲 ランダム</button>
+          <button type="button" class="start-btn secondary" id="practice-ordered">▶ 順番どおり</button>
+        </div>
+      </section>
+
+      <!-- 単語学習 -->
+      <section class="panel vocab-panel">
+        <h2>単語学習 <small>（選んだ単元の単語）</small></h2>
+        <p id="vocab-summary" class="hint"></p>
+        <div class="btn-row">
+          <button type="button" class="start-btn teal" id="vocab-random">🎲 ランダム</button>
+          <button type="button" class="start-btn teal secondary" id="vocab-ordered">▶ 順番どおり</button>
+        </div>
+      </section>
+
+      <!-- 特訓 -->
+      <section class="panel drill-panel" id="drill-panel">
+        <h2>特訓 <small>（単元の選択に関係なく出題）</small></h2>
+        <p class="hint">動詞の活用・熟語・関係詞をくり返し練習します。動詞活用は<strong>過去形と過去分詞形をスペースで区切って</strong>入力します（例：walk なら <strong>walked walked</strong>）。</p>
+        <div id="drill-list"></div>
+      </section>
+
+      <!-- 復習 -->
+      <section class="panel review-panel">
+        <h2>間違えた問題 <span id="mistake-count" class="badge">0</span></h2>
+        <p id="review-summary" class="hint"></p>
+        <div class="btn-row">
+          <button type="button" class="start-btn red" id="review-all">すべて復習</button>
+          <button type="button" class="start-btn red secondary" id="review-selected">選んだ単元だけ</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== 問題画面 ===== -->
+  <div id="quiz-screen" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="confirmExit()">← メニューに戻る</button>
+      <span id="category-title"></span>
+    </div>
+    <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    <div class="quiz-header">
+      <span id="question-number"></span>
+      <span id="question-tag" class="q-tag"></span>
+    </div>
+    <div id="question-text" class="question-box"></div>
+    <div id="options-container" class="options-grid"></div>
+    <div id="input-container" class="input-container" style="display: none;">
+      <input type="text" id="user-text-input" class="text-input" placeholder="英文または英単語を入力" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <button id="submit-text-btn" class="submit-answer-btn" onclick="checkTextAnswer()">回答を送信</button>
+    </div>
+    <div id="sort-container" class="sort-container" style="display: none;">
+      <div id="sort-box" class="sort-box"></div>
+      <div id="sort-pool" class="sort-pool"></div>
+      <div class="sort-ctrls">
+        <button type="button" id="sort-back">← 1つ戻る</button>
+        <button type="button" id="sort-clear">リセット</button>
+      </div>
+      <button type="button" id="sort-submit" class="submit-answer-btn" style="width: 100%;">回答する</button>
+    </div>
+    <div id="explanation" class="explanation-box"></div>
+    <button id="next-btn" class="action-btn" onclick="nextQuestion()" disabled>次へ進む</button>
+  </div>
+
+  <!-- ===== 結果画面 ===== -->
+  <div id="result-screen" class="screen">
+    <h1>演習完了！</h1>
+    <div style="text-align: center; margin: 24px 0 16px;">
+      <p style="font-size: 1.1rem; margin-bottom: 10px;">あなたのスコア</p>
+      <p id="score-text" style="font-size: 2.5rem; font-weight: bold; color: var(--primary-color);"></p>
+      <p id="score-percent" style="color: var(--muted); margin-top: 4px;"></p>
+    </div>
+    <div id="breakdown" class="breakdown"></div>
+    <button class="action-btn" id="retry-btn" onclick="retrySession()">同じ条件でもう一度</button>
+    <button class="action-btn outline" id="retry-wrong-btn" onclick="retryWrong()">今回の間違いだけやり直す</button>
+    <button class="action-btn outline" onclick="showMenu()">メニューへ戻る</button>
+  </div>
+</div>
+
+<script>
+  /* =====================================================================
+   *  ▼▼▼ 設定（ここだけ書き換えれば、単元の追加や表示名の変更ができます） ▼▼▼
+   * ===================================================================== */
+  const APP_CONFIG = {
+    title: '中3英語 演習アプリ',
+    subtitle: '単元を選んで、演習・単語学習・特訓ができます',
+    csvFile: 'questions.csv',
+
+    // 間違えた問題・前回の選択の保存先（別アプリと混ざらないよう、必要なら変更）
+    storageKey: 'english_app_stage3_mistakes',
+    settingsKey: 'english_app_stage3_settings_v2',
+
+    // 単元チップの下に出す小さな説明（任意）。CSV に単元が増えたらここにも書き足すと分かりやすい。
+    unitNames: {
+      L1:  '時制のまとめ・完了形',
+      L2:  '助動詞の発展',
+      L3:  '不定詞',
+      L4:  '受動態の発展',
+      L5:  '副詞節',
+      L6:  '関係代名詞',
+      L7:  '関係副詞',
+      L8:  '名詞節',
+      L9:  '分詞・分詞構文',
+      L10: '比較',
+      L11: '仮定法',
+      L12: 'さまざまな表現'
+    },
+
+    // CSV の category 列の末尾（L9_grammar の grammar など）の表示名
+    kindLabels: { grammar: '文法', read: 'READ', applied: '応用', vocab: '単語' },
+
+    // 「単元演習」で出題する種類（チップで切り替え）
+    practiceKinds: ['grammar', 'read', 'applied'],
+
+    // 特訓メニューの表示名（任意）。ここに無い特訓も、category 名のまま自動で表示されます。
+    drills: {
+      verb_forms: { label: '★ 動詞活用特訓', desc: '不規則動詞の過去形・過去分詞形、ing形' },
+      idioms:     { label: '★ 熟語特訓', desc: '成句・動詞や形容詞＋前置詞' },
+      relatives:  { label: '★ 関係詞特訓', desc: 'who / which / whose / what / where など' }
+    },
+
+    // 出題数の選択肢（0 = 全問）と初期値
+    countOptions: [10, 20, 30, 0],
+    defaultCount: 20,
+
+    mistakesLabel: '間違えた問題'
+  };
+  /* ===================== ▲▲▲ 設定ここまで ▲▲▲ ===================== */
+
+  const KIND_ORDER = ['grammar', 'read', 'applied', 'vocab', 'drill'];
+  const $ = id => document.getElementById(id);
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------------------------------------------------------------
+  // CSV 読み込み（RFC4180：" で囲めばカンマ・改行・"" を含められる）
+  // ---------------------------------------------------------------
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const rows = [];
+    let row = [], field = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ''));
+  }
+
+  const splitList = s => (s || '').split('|').map(v => v.trim()).filter(Boolean);
+
+  // category から単元(unit)と種類(kind)を決める。
+  //   L9_grammar → 単元 L9 / 文法,  L9_applied → 単元 L9 / 応用,  L9_vocab → 単元 L9 / 単語,  verb_forms → 単元なし / 特訓
+  //   （単元の形になっていない名前は、すべて特訓になります）
+  // CSV に unit 列・kind 列（任意）があれば、そちらを優先します。
+  function deriveMeta(category, unitCol, kindCol) {
+    const m = category.match(/^([A-Za-z]+\d+)_(.+)$/);
+    const unit = unitCol || (m ? m[1] : '');
+    let kind = (kindCol || (m ? m[2] : 'drill')).toLowerCase();
+    if (!['grammar', 'read', 'applied', 'vocab'].includes(kind)) kind = 'drill';
+    return { unit, kind };
+  }
+
+  function rowsToQuestions(rows) {
+    const header = rows[0].map(h => h.trim().toLowerCase());
+    const col = name => header.indexOf(name);
+    const required = ['category', 'type', 'question', 'answer'];
+    const missing = required.filter(n => col(n) < 0);
+    if (missing.length) throw new Error('CSV の1行目に必要な列がありません: ' + missing.join(', '));
+
+    const get = (r, name) => (col(name) >= 0 ? (r[col(name)] || '') : '').trim();
+    const questions = [], warnings = [];
+
+    rows.slice(1).forEach((r, i) => {
+      const line = i + 2;
+      const type = get(r, 'type').toLowerCase();
+      const category = get(r, 'category');
+      const meta = deriveMeta(category, get(r, 'unit'), get(r, 'kind'));
+      const q = {
+        id: '',
+        order: questions.length,
+        category, unit: meta.unit, kind: meta.kind,
+        type,
+        q: get(r, 'question').replace(/\\n/g, '\n'),
+        answer: get(r, 'answer'),
+        accepts: splitList(get(r, 'accepts')),
+        explanation: get(r, 'explanation')
+      };
+      if (!q.category || !q.q || !q.answer) { warnings.push(`${line}行目: category / question / answer が空のためスキップ`); return; }
+
+      if (type === 'choice') {
+        q.options = splitList(get(r, 'options'));
+        if (!q.options.includes(q.answer)) q.options.unshift(q.answer);   // 正解を書き忘れても自動追加
+        if (q.options.length < 2) { warnings.push(`${line}行目: 選択肢が2つ未満のためスキップ`); return; }
+      } else if (type === 'sort') {
+        q.options = splitList(get(r, 'options'));
+        if (q.options.length < 2) { warnings.push(`${line}行目: 整序問題のカードが2つ未満のためスキップ`); return; }
+        const words = t => normalize(t).split(' ').sort().join(' ');
+        if (words(q.answer) !== words(q.options.join(' '))) {
+          warnings.push(`${line}行目: 整序問題のカードと answer の語が一致しないためスキップ`); return;
+        }
+      } else if (type !== 'fill') {
+        warnings.push(`${line}行目: type は fill / choice / sort のどれかにしてください（"${type}"）`); return;
+      }
+      q.id = q.category + '::' + q.q;
+      questions.push(q);
+    });
+    return { questions, warnings };
+  }
+
+  // ---------------------------------------------------------------
+  // 状態
+  // ---------------------------------------------------------------
+  let allQuestions = [];
+  let units = [];            // [{id, count}]  並び順つき
+  let drillCats = [];        // 特訓カテゴリ [{id, count}]
+  let mistakeIds = [];
+  let settings = { units: [], kinds: [...APP_CONFIG.practiceKinds], count: APP_CONFIG.defaultCount };
+
+  let session = null;        // 実行中・直前のセッション設定 {title, pool, ordered, limit, isMistakes}
+  let currentQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let sessionWrong = [];
+  let sessionStats = {};
+
+  function unitSortKey(id) {
+    const m = id.match(/^([A-Za-z]+)(\d+)$/);
+    return m ? [m[1] === 'L' ? 0 : 1, m[1], Number(m[2])] : [2, id, 0];
+  }
+  function compareUnits(a, b) {
+    const x = unitSortKey(a), y = unitSortKey(b);
+    return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) || x[2] - y[2];
+  }
+
+  function buildIndexes() {
+    const unitCount = {};
+    const drillCount = {};
+    allQuestions.forEach(q => {
+      if (q.unit && q.kind !== 'drill') unitCount[q.unit] = (unitCount[q.unit] || 0) + 1;
+      if (q.kind === 'drill') drillCount[q.category] = (drillCount[q.category] || 0) + 1;
+    });
+    // 単元は「単元の中に文法/READ/単語がある」ものだけ並べる
+    units = Object.keys(unitCount).sort(compareUnits).map(id => ({ id, count: unitCount[id] }));
+    const configured = Object.keys(APP_CONFIG.drills).filter(id => drillCount[id]);
+    const others = Object.keys(drillCount).filter(id => !APP_CONFIG.drills[id]).sort();
+    drillCats = [...configured, ...others].map(id => ({ id, count: drillCount[id] }));
+  }
+
+  // ---------------------------------------------------------------
+  // 保存（間違えた問題・前回の選択）
+  // ---------------------------------------------------------------
+  function loadMistakes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(APP_CONFIG.storageKey) || '[]');
+      // 旧バージョン（問題オブジェクトを丸ごと保存）からの移行にも対応
+      mistakeIds = saved
+        .map(m => typeof m === 'string' ? m : (allQuestions.find(q => q.q === m.q) || {}).id)
+        .filter(id => allQuestions.some(q => q.id === id));
+    } catch (e) { mistakeIds = []; }
+  }
+  function saveMistakes() {
+    try { localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(mistakeIds)); } catch (e) {}
+    renderReview();
+  }
+  function loadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(APP_CONFIG.settingsKey) || '{}');
+      if (Array.isArray(s.units)) settings.units = s.units.filter(u => units.some(x => x.id === u));
+      if (Array.isArray(s.kinds)) settings.kinds = s.kinds.filter(k => APP_CONFIG.practiceKinds.includes(k));
+      if (typeof s.count === 'number' && APP_CONFIG.countOptions.includes(s.count)) settings.count = s.count;
+    } catch (e) {}
+  }
+  function saveSettings() {
+    try { localStorage.setItem(APP_CONFIG.settingsKey, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  // ---------------------------------------------------------------
+  // 起動
+  // ---------------------------------------------------------------
+  $('app-title').textContent = APP_CONFIG.title;
+  $('app-subtitle').textContent = APP_CONFIG.subtitle;
+  document.title = APP_CONFIG.title;
+
+  function initWithCSV(text) {
+    const status = $('load-status');
+    try {
+      const { questions, warnings } = rowsToQuestions(parseCSV(text));
+      if (!questions.length) throw new Error('有効な問題が1問もありません。');
+      allQuestions = questions;
+      buildIndexes();
+      loadMistakes();
+      loadSettings();
+      status.className = 'sub-header';
+      status.style.display = warnings.length ? 'block' : 'none';
+      status.textContent = warnings.length ? '⚠ ' + warnings.join(' / ') : '';
+      if (warnings.length) console.warn(warnings);
+      $('menu-body').style.display = 'block';
+      renderMenu();
+    } catch (e) {
+      showLoadError(e.message);
+    }
+  }
+
+  function showLoadError(message) {
+    const status = $('load-status');
+    status.style.display = 'block';
+    status.className = 'load-error';
+    status.innerHTML = '';
+    status.append(document.createTextNode(message));
+    const label = el('label', 'file-pick', '問題ファイル（CSV）を選んで読み込む：');
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,text/csv';
+    input.onchange = () => {
+      const f = input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => initWithCSV(reader.result);
+      reader.readAsText(f, 'UTF-8');
+    };
+    label.appendChild(input);
+    status.appendChild(label);
+  }
+
+  fetch(APP_CONFIG.csvFile, { cache: 'no-store' })
+    .then(res => { if (!res.ok) throw new Error(res.status); return res.text(); })
+    .then(initWithCSV)
+    .catch(() => showLoadError(
+      `${APP_CONFIG.csvFile} を自動で読み込めませんでした。` +
+      '（index.html をダブルクリックで開いた場合は、ブラウザの制限で読み込めないことがあります）'
+    ));
+
+  // ---------------------------------------------------------------
+  // メニュー
+  // ---------------------------------------------------------------
+  const kindLabel = k => APP_CONFIG.kindLabels[k] || k;
+  const drillInfo = id => APP_CONFIG.drills[id] || { label: id, desc: '' };
+  const unitsText = ids => ids.join('・');
+
+  function poolFor(unitIds, kinds) {
+    return allQuestions.filter(q => unitIds.includes(q.unit) && kinds.includes(q.kind));
+  }
+  const practicePool = () => poolFor(settings.units, settings.kinds);
+  const vocabPool = () => poolFor(settings.units, ['vocab']);
+
+  function renderMenu() {
+    renderUnitChips();
+    renderCountSeg();
+    renderKindChips();
+    renderDrills();
+    renderSummaries();
+    renderReview();
+  }
+
+  function renderUnitChips() {
+    const box = $('unit-chips');
+    box.innerHTML = '';
+    units.forEach(u => {
+      const b = el('button', 'chip');
+      b.type = 'button';
+      b.append(el('span', 'chip-name', u.id));
+      const cap = APP_CONFIG.unitNames[u.id];
+      if (cap) b.append(el('span', 'chip-cap', cap));
+      b.append(el('span', 'chip-count', `${u.count}問`));
+      b.setAttribute('aria-pressed', String(settings.units.includes(u.id)));
+      b.onclick = () => {
+        const i = settings.units.indexOf(u.id);
+        if (i >= 0) settings.units.splice(i, 1); else settings.units.push(u.id);
+        settings.units.sort(compareUnits);
+        saveSettings();
+        renderUnitChips(); renderSummaries(); renderReview();
+      };
+      box.append(b);
+    });
+  }
+
+  $('units-all').onclick = () => { settings.units = units.map(u => u.id); saveSettings(); renderUnitChips(); renderSummaries(); renderReview(); };
+  $('units-none').onclick = () => { settings.units = []; saveSettings(); renderUnitChips(); renderSummaries(); renderReview(); };
+
+  function renderCountSeg() {
+    const box = $('count-seg');
+    box.innerHTML = '';
+    APP_CONFIG.countOptions.forEach(n => {
+      const b = el('button', '', n === 0 ? '全問' : `${n}問`);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(settings.count === n));
+      b.onclick = () => { settings.count = n; saveSettings(); renderCountSeg(); renderSummaries(); };
+      box.append(b);
+    });
+  }
+
+  function renderKindChips() {
+    const box = $('kind-chips');
+    box.innerHTML = '';
+    APP_CONFIG.practiceKinds.forEach(k => {
+      const b = el('button', 'chip');
+      b.type = 'button';
+      b.append(el('span', 'chip-name', kindLabel(k)));
+      b.setAttribute('aria-pressed', String(settings.kinds.includes(k)));
+      b.onclick = () => {
+        const i = settings.kinds.indexOf(k);
+        if (i >= 0) settings.kinds.splice(i, 1); else settings.kinds.push(k);
+        saveSettings(); renderKindChips(); renderSummaries();
+      };
+      box.append(b);
+    });
+  }
+
+  function summaryText(pool, kindsText) {
+    if (!settings.units.length) return '上の「単元を選ぶ」で単元をタップしてください。';
+    if (!pool.length) return `選択中：${unitsText(settings.units)} ／ ${kindsText}の問題がありません。`;
+    const shown = settings.count > 0 ? Math.min(settings.count, pool.length) : pool.length;
+    return `選択中：${unitsText(settings.units)} ／ ${kindsText} 全${pool.length}問（ランダムなら ${shown}問）`;
+  }
+
+  function setBtn(id, enabled, handler) {
+    const b = $(id);
+    b.disabled = !enabled;
+    b.onclick = handler;
+  }
+
+  function renderSummaries() {
+    const pp = practicePool(), vp = vocabPool();
+    const kindsText = settings.kinds.length ? settings.kinds.map(kindLabel).join('・') : '（種類を選んでください）';
+    $('practice-summary').textContent = settings.kinds.length ? summaryText(pp, kindsText) : '文法・READ・応用のどれかを選んでください。';
+    $('vocab-summary').textContent = summaryText(vp, '単語');
+    setBtn('practice-random', pp.length > 0, () => startPractice(false));
+    setBtn('practice-ordered', pp.length > 0, () => startPractice(true));
+    setBtn('vocab-random', vp.length > 0, () => startVocab(false));
+    setBtn('vocab-ordered', vp.length > 0, () => startVocab(true));
+  }
+
+  function renderDrills() {
+    const box = $('drill-list');
+    box.innerHTML = '';
+    $('drill-panel').style.display = drillCats.length ? 'block' : 'none';
+    drillCats.forEach(d => {
+      const info = drillInfo(d.id);
+      const b = el('button', 'menu-btn');
+      b.type = 'button';
+      b.append(el('span', '', `${info.label}（全${d.count}問）`));
+      if (info.desc) b.append(el('span', 'desc', info.desc));
+      b.onclick = () => startDrill(d.id);
+      box.append(b);
+    });
+  }
+
+  function mistakeQuestions(onlySelected) {
+    return allQuestions.filter(q => mistakeIds.includes(q.id) && (!onlySelected || settings.units.includes(q.unit)));
+  }
+
+  function renderReview() {
+    const all = mistakeQuestions(false), sel = mistakeQuestions(true);
+    $('mistake-count').textContent = all.length;
+    $('review-summary').textContent = all.length
+      ? (settings.units.length ? `選んだ単元（${unitsText(settings.units)}）の間違い：${sel.length}問` : '「選んだ単元だけ」を使うときは、単元を選んでください。')
+      : '間違えた問題はありません。';
+    setBtn('review-all', all.length > 0, () => startMistakes(false));
+    setBtn('review-selected', sel.length > 0, () => startMistakes(true));
+  }
+
+  // ---------------------------------------------------------------
+  // セッション開始
+  // ---------------------------------------------------------------
+  function startPractice(ordered) {
+    startSession({
+      title: `${unitsText(settings.units)} ${settings.kinds.map(kindLabel).join('・')}（${ordered ? '順番' : 'ランダム'}）`,
+      pool: practicePool(), ordered, limit: settings.count
+    });
+  }
+  function startVocab(ordered) {
+    startSession({
+      title: `${unitsText(settings.units)} 単語学習（${ordered ? '順番' : 'ランダム'}）`,
+      pool: vocabPool(), ordered, limit: settings.count
+    });
+  }
+  function startDrill(cat) {
+    startSession({
+      title: drillInfo(cat).label,
+      pool: allQuestions.filter(q => q.category === cat), ordered: false, limit: settings.count
+    });
+  }
+  function startMistakes(onlySelected) {
+    startSession({
+      title: onlySelected ? `${APP_CONFIG.mistakesLabel}（${unitsText(settings.units)}）` : APP_CONFIG.mistakesLabel,
+      pool: mistakeQuestions(onlySelected), ordered: false, limit: 0, isMistakes: true
+    });
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function orderedList(pool) {
+    const unitRank = id => units.findIndex(u => u.id === id);
+    return [...pool].sort((a, b) =>
+      unitRank(a.unit) - unitRank(b.unit) ||
+      KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+      a.order - b.order);
+  }
+
+  function prepareChoices(list) {
+    return list.map(item => {
+      if (item.type === 'sort') {
+        let cards = shuffle(item.options);
+        for (let t = 0; t < 8 && cards.join(' ') === item.answer; t++) cards = shuffle(item.options);
+        return { ...item, cards };
+      }
+      if (item.type !== 'choice') return item;
+      const options = shuffle(item.options);
+      return { ...item, options, answerIndex: options.indexOf(item.answer) };
+    });
+  }
+
+  function startSession(cfg) {
+    if (!cfg.pool.length) { alert('出題できる問題がありません。'); return; }
+    let list = cfg.ordered ? orderedList(cfg.pool) : shuffle(cfg.pool);
+    if (!cfg.ordered && cfg.limit > 0) list = list.slice(0, cfg.limit);
+
+    session = cfg;
+    currentQuestions = prepareChoices(list);
+    currentIndex = 0;
+    score = 0;
+    sessionWrong = [];
+    sessionStats = {};
+    $('category-title').textContent = cfg.title;
+    showScreen('quiz-screen');
+    loadQuestion();
+  }
+
+  function retrySession() { if (session) startSession(session); }
+  function retryWrong() {
+    if (!sessionWrong.length) return;
+    startSession({ title: '今回の間違いをやり直し', pool: sessionWrong, ordered: false, limit: 0, isMistakes: session && session.isMistakes });
+  }
+
+  // ---------------------------------------------------------------
+  // 画面切り替え・出題
+  // ---------------------------------------------------------------
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showMenu() {
+    showScreen('menu-screen');
+    renderMenu();
+  }
+
+  function groupLabel(q) {
+    if (q.kind === 'drill') return drillInfo(q.category).label.replace(/^★\s*/, '');
+    return `${q.unit} ${kindLabel(q.kind)}`;
+  }
+
+  function loadQuestion() {
+    const q = currentQuestions[currentIndex];
+    $('progress-fill').style.width = `${(currentIndex / currentQuestions.length) * 100}%`;
+    $('question-number').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
+    $('question-tag').textContent = groupLabel(q);
+    $('question-text').textContent = q.q;
+
+    const optionsContainer = $('options-container');
+    const inputContainer = $('input-container');
+    const textInput = $('user-text-input');
+    optionsContainer.innerHTML = '';
+    textInput.value = '';
+    textInput.disabled = false;
+    $('sort-container').style.display = 'none';
+
+    if (q.type === 'sort') {
+      optionsContainer.style.display = 'none';
+      inputContainer.style.display = 'none';
+      $('sort-container').style.display = 'block';
+      sortSel = []; sortDone = false;
+      renderSort();
+    } else if (q.type === 'choice') {
+      optionsContainer.style.display = 'grid';
+      inputContainer.style.display = 'none';
+      q.options.forEach((opt, idx) => {
+        const btn = el('button', 'option-btn', `${idx + 1}. ${opt}`);
+        btn.type = 'button';
+        btn.onclick = () => checkChoiceAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+    } else {
+      optionsContainer.style.display = 'none';
+      inputContainer.style.display = 'flex';
+      $('submit-text-btn').disabled = false;
+      setTimeout(() => textInput.focus(), 100);
+    }
+
+    const expBox = $('explanation');
+    expBox.className = 'explanation-box';
+    expBox.style.display = 'none';
+    expBox.innerHTML = '';
+    $('next-btn').disabled = true;
+    $('next-btn').textContent = currentIndex === currentQuestions.length - 1 ? '結果を見る' : '次へ進む';
+  }
+
+  // ---------------------------------------------------------------
+  // 判定
+  // ---------------------------------------------------------------
+  const CONTRACTIONS = {
+    "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not',
+    "couldn't": 'could not', "wouldn't": 'would not', "shouldn't": 'should not',
+    "i've": 'i have', "you've": 'you have', "we've": 'we have', "they've": 'they have',
+    "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not',
+    "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "mustn't": 'must not',
+    "can't": 'cannot', "can not": 'cannot', "won't": 'will not',
+    "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are',
+    "he's": 'he is', "she's": 'she is', "it's": 'it is', "that's": 'that is', "what's": 'what is',
+    "there's": 'there is', "how's": 'how is', "who's": 'who is', "where's": 'where is', "let's": 'let us',
+    "i'll": 'i will', "you'll": 'you will', "he'll": 'he will', "she'll": 'she will',
+    "it'll": 'it will', "we'll": 'we will', "they'll": 'they will'
+  };
+
+  // he's / she's / it's などは「is」と「has」のどちらにも読めるので、両方で照合する
+  const HAS_FORMS = {
+    "he's": 'he has', "she's": 'she has', "it's": 'it has', "that's": 'that has', "what's": 'what has',
+    "there's": 'there has', "how's": 'how has', "who's": 'who has', "where's": 'where has'
+  };
+  function normalize(str, hasMode) {
+    let s = str.toLowerCase()
+      .replace(/[‘’ʼ`´]/g, "'")                                          // スマホの ’ を ' に統一
+      .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)) // 全角英数→半角
+      .replace(/　/g, ' ')
+      .replace(/[.?!,\/／、・]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const table = hasMode ? { ...CONTRACTIONS, ...HAS_FORMS } : CONTRACTIONS;
+    for (const [k, v] of Object.entries(table)) {
+      s = s.replace(new RegExp(`(^|\\s)${k}(?=\\s|$)`, 'g'), `$1${v}`);
+    }
+    return s;
+  }
+  function matchesAny(user, answers) {
+    return [false, true].some(h => {
+      const u = normalize(user, h);
+      return answers.some(a => normalize(a, h) === u);
+    });
+  }
+
+  function recordResult(q, isCorrect) {
+    const g = groupLabel(q);
+    sessionStats[g] = sessionStats[g] || { ok: 0, total: 0 };
+    sessionStats[g].total++;
+    if (isCorrect) {
+      score++;
+      sessionStats[g].ok++;
+      if (session && session.isMistakes) {
+        mistakeIds = mistakeIds.filter(id => id !== q.id);
+        saveMistakes();
+      }
+    } else {
+      const orig = allQuestions.find(x => x.id === q.id) || q;
+      sessionWrong.push(orig);
+      if (!mistakeIds.includes(q.id)) {
+        mistakeIds.push(q.id);
+        saveMistakes();
+      }
+    }
+  }
+
+  function showExplanation(isCorrect, titleText, extraLines) {
+    const q = currentQuestions[currentIndex];
+    const expBox = $('explanation');
+    expBox.className = 'explanation-box ' + (isCorrect ? 'correct-style' : 'wrong-style');
+    expBox.innerHTML = '';
+    expBox.appendChild(el('div', 'explanation-title', titleText));
+    [...(extraLines || []), q.explanation].filter(Boolean).forEach(t => {
+      const d = el('div', '', t);
+      d.style.marginTop = '4px';
+      expBox.appendChild(d);
+    });
+    expBox.style.display = 'block';
+    $('next-btn').disabled = false;
+  }
+
+  function checkChoiceAnswer(selectedIdx) {
+    const q = currentQuestions[currentIndex];
+    const buttons = document.querySelectorAll('.option-btn');
+    if (buttons[0] && buttons[0].disabled) return;
+    buttons.forEach(btn => btn.disabled = true);
+    const isCorrect = selectedIdx === q.answerIndex;
+    buttons[q.answerIndex].classList.add('correct');
+    if (!isCorrect) buttons[selectedIdx].classList.add('wrong');
+    recordResult(q, isCorrect);
+    showExplanation(isCorrect, isCorrect ? '⭕ 正解！' : `❌ 不正解... (正解: ${q.answer})`);
+  }
+
+  function checkTextAnswer() {
+    const q = currentQuestions[currentIndex];
+    const textInput = $('user-text-input');
+    if (textInput.disabled) return;
+    const raw = textInput.value.trim();
+    if (!raw) { alert('英文を入力してください'); return; }
+
+    textInput.disabled = true;
+    $('submit-text-btn').disabled = true;
+
+    const isCorrect = matchesAny(raw, [q.answer, ...q.accepts]);
+    recordResult(q, isCorrect);
+    showExplanation(isCorrect,
+      isCorrect ? '⭕ 正解！' : `❌ 不正解... (正解: ${q.answer})`,
+      isCorrect ? [] : [`あなたの回答: ${raw}`]);
+  }
+
+  // ---------------------------------------------------------------
+  // 整序（カードを順にタップして文を作る）
+  // ---------------------------------------------------------------
+  let sortSel = [];       // 選んだカードの番号（currentQuestions[i].cards の添字）
+  let sortDone = false;
+
+  function renderSort() {
+    const q = currentQuestions[currentIndex];
+    const box = $('sort-box');
+    box.innerHTML = '';
+    box.classList.remove('correct', 'wrong');
+    if (!sortSel.length) {
+      box.append(el('span', 'sort-placeholder', '下のカードを順番にタップして、文を作ってください'));
+    } else {
+      sortSel.forEach((ci, pos) => {
+        const b = el('button', 'sort-chip', q.cards[ci]);
+        b.type = 'button';
+        b.disabled = sortDone;
+        if (!sortDone) b.onclick = () => { sortSel = sortSel.slice(0, pos); renderSort(); };   // タップした所から後ろを戻す
+        box.append(b);
+      });
+    }
+    const pool = $('sort-pool');
+    pool.innerHTML = '';
+    q.cards.forEach((c, ci) => {
+      const b = el('button', 'sort-btn', c);
+      b.type = 'button';
+      b.disabled = sortDone;
+      if (sortSel.includes(ci)) b.classList.add('used');
+      b.onclick = () => { if (!sortDone && !sortSel.includes(ci)) { sortSel.push(ci); renderSort(); } };
+      pool.append(b);
+    });
+    $('sort-back').disabled = sortDone || !sortSel.length;
+    $('sort-clear').disabled = sortDone || !sortSel.length;
+    $('sort-submit').disabled = sortDone || sortSel.length !== q.cards.length;
+  }
+  $('sort-back').onclick = () => { if (!sortDone && sortSel.length) { sortSel.pop(); renderSort(); } };
+  $('sort-clear').onclick = () => { if (!sortDone && sortSel.length) { sortSel = []; renderSort(); } };
+  $('sort-submit').onclick = () => checkSortAnswer();
+
+  function checkSortAnswer() {
+    const q = currentQuestions[currentIndex];
+    if (sortDone || sortSel.length !== q.cards.length) return;
+    sortDone = true;
+    const mine = sortSel.map(i => q.cards[i]).join(' ');
+    const isCorrect = matchesAny(mine, [q.answer, ...q.accepts]);
+    recordResult(q, isCorrect);
+    renderSort();
+    $('sort-box').classList.add(isCorrect ? 'correct' : 'wrong');
+    showExplanation(isCorrect, isCorrect ? '⭕ 正解！' : `❌ 不正解... (正解: ${q.answer})`,
+      isCorrect ? [] : [`あなたの回答: ${mine}`]);
+  }
+
+  $('user-text-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) checkTextAnswer();
+  });
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQuestions.length) loadQuestion();
+    else showResult();
+  }
+
+  function showResult() {
+    $('progress-fill').style.width = '100%';
+    $('score-text').textContent = `${score} / ${currentQuestions.length}`;
+    $('score-percent').textContent = `正答率 ${Math.round(score / currentQuestions.length * 100)}%`;
+
+    const box = $('breakdown');
+    box.innerHTML = '';
+    const keys = Object.keys(sessionStats);
+    if (keys.length > 1) {
+      keys.forEach(k => {
+        const row = el('div');
+        row.append(el('span', '', k), el('span', '', `${sessionStats[k].ok} / ${sessionStats[k].total}`));
+        box.append(row);
+      });
+      box.style.display = 'block';
+    } else {
+      box.style.display = 'none';
+    }
+    const rw = $('retry-wrong-btn');
+    rw.style.display = sessionWrong.length ? 'block' : 'none';
+    rw.textContent = `今回の間違い（${sessionWrong.length}問）だけやり直す`;
+    showScreen('result-screen');
+  }
+
+  function confirmExit() {
+    if (confirm('途中でやめますか？（間違えた問題は保存されます）')) showMenu();
+  }
+</script>
+</body>
+</html>
